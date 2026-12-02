@@ -76,7 +76,7 @@ def create_app(data_dir=None, *, start_workers=True):
 
     @app.get("/")
     def index():
-        return (Path(__file__).parent / "static/index.html").read_text().replace("__SESSION_TOKEN__", token)
+        return (Path(__file__).parent / "static/index.html").read_text(encoding="utf-8").replace("__SESSION_TOKEN__", token)
 
     @app.get("/health")
     def health():
@@ -104,9 +104,10 @@ def create_app(data_dir=None, *, start_workers=True):
         if validator and Path(validator).is_file():
             command.extend(["--epubcheck", validator])
         try:
-            with (folder / "conversion.log").open("w") as log:
+            with (folder / "conversion.log").open("w", encoding="utf-8") as log:
                 process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                           text=True, bufsize=1, start_new_session=True)
+                                           encoding="utf-8", bufsize=1, start_new_session=True,
+                                           env={**os.environ, "PYTHONUTF8": "1"})
                 with lock:
                     job["process"] = process
                     if job["status"] == "cancelled":
@@ -129,12 +130,12 @@ def create_app(data_dir=None, *, start_workers=True):
                 if job["status"] == "cancelled":
                     return
                 if exit_code != 0:
-                    lines = (folder / "conversion.log").read_text(errors="replace").splitlines()
+                    lines = (folder / "conversion.log").read_text(encoding="utf-8", errors="replace").splitlines()
                     detail = next((s.partition("Conversion failed:")[2].strip() for s in reversed(lines)
                                    if "Conversion failed:" in s), "The PDF could not be converted. See the conversion log for details.")
                     job.update(status="failed", stage="Conversion needs attention", error=detail.replace(str(folder), "conversion folder"))
                 else:
-                    report = json.loads((folder / "result/report.json").read_text())
+                    report = json.loads((folder / "result/report.json").read_text(encoding="utf-8"))
                     job.update(status="done", progress=100, stage="Your EPUB is ready", report=report)
                 job["elapsed_seconds"] = round(time.time() - job["created_at"], 1)
         except Exception:

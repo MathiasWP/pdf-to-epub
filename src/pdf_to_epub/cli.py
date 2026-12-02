@@ -29,7 +29,7 @@ def safe_document_ast(pandoc, content):
     reader = ("markdown-raw_html-raw_tex-native_divs-native_spans-fenced_divs"
               "-tex_math_dollars-tex_math_single_backslash-tex_math_double_backslash")
     result = subprocess.run([pandoc, str(content), f"--from={reader}", "--to=json"],
-                            check=True, capture_output=True, text=True)
+                            check=True, capture_output=True, encoding="utf-8")
     document = json.loads(result.stdout)
     removed = 0
 
@@ -86,7 +86,7 @@ def convert(source, output, *, title=None, author=None, language="en", chapter_l
     # Use a new folder for every run so an existing book or review is never replaced.
     if output.exists():
         raise ConversionError(f"Output folder already exists; choose a new folder: {output}")
-    expectations = json.loads(Path(expected).read_text()) if expected else None
+    expectations = json.loads(Path(expected).read_text(encoding="utf-8")) if expected else None
     document = pymupdf.open(source)
     try:
         if not document.is_pdf:
@@ -117,7 +117,7 @@ def convert(source, output, *, title=None, author=None, language="en", chapter_l
     book_metadata = {"title": title, "lang": language}
     if author and author.strip():
         book_metadata["author"] = author.strip()
-    (output / "metadata.json").write_text(json.dumps(book_metadata, indent=2))
+    (output / "metadata.json").write_text(json.dumps(book_metadata, indent=2), encoding="utf-8")
     css = Path(__file__).with_name("book.css")
     shutil.copyfile(css, output / "book.css")
     pandoc = pypandoc.get_pandoc_path()
@@ -130,9 +130,9 @@ def convert(source, output, *, title=None, author=None, language="en", chapter_l
             "--css", str(output / "book.css"), "--fail-if-warnings"]
     print("Building EPUB and preview…", flush=True)
     subprocess.run(args + ["--to=epub3", f"--split-level={chapter_level}",
-                          "--output", str(output / "book.epub")], check=True, capture_output=True, text=True)
+                          "--output", str(output / "book.epub")], check=True, capture_output=True, encoding="utf-8")
     subprocess.run(args + ["--to=html5", "--embed-resources", "--output", str(output / "preview.html")],
-                   check=True, capture_output=True, text=True)
+                   check=True, capture_output=True, encoding="utf-8")
     print("Validating book structure and content…", flush=True)
     info = inspect_epub(output / "book.epub")
     coverage = text_coverage(extracted["source_text"], info["text"])
@@ -147,7 +147,7 @@ def convert(source, output, *, title=None, author=None, language="en", chapter_l
     validator = (["java", "-jar", str(Path(epubcheck).resolve())] if epubcheck else
                  ([shutil.which("epubcheck")] if shutil.which("epubcheck") else None))
     if validator:
-        result = subprocess.run(validator + [str(output / "book.epub")], capture_output=True, text=True)
+        result = subprocess.run(validator + [str(output / "book.epub")], capture_output=True, encoding="utf-8", errors="replace")
         log = result.stdout + result.stderr
         (output / "epubcheck.txt").write_text(log, encoding="utf-8")
         validation = {"status": "passed" if result.returncode == 0 else "failed",
