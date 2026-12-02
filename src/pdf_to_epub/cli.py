@@ -33,6 +33,22 @@ def safe_document_ast(pandoc, content):
     document = json.loads(result.stdout)
     removed = 0
 
+    def visible_text(value):
+        if isinstance(value, list):
+            return ''.join(visible_text(item) for item in value)
+        if not isinstance(value, dict):
+            return ''
+        kind, content = value.get('t'), value.get('c')
+        if kind == 'Str':
+            return content
+        if kind == 'Code':
+            return content[1]
+        if kind == 'Image':
+            return ''
+        if kind == 'Link':
+            return visible_text(content[1])
+        return visible_text(content)
+
     def visit(node):
         nonlocal removed
         if isinstance(node, list):
@@ -40,6 +56,8 @@ def safe_document_ast(pandoc, content):
         if not isinstance(node, dict):
             return node
         kind, value = node.get("t"), node.get("c")
+        if kind == 'Header' and not visible_text(value[2]).strip():
+            return {'t': 'Para', 'c': visit(value[2])}
         if kind == "Image" and not re.fullmatch(r"data:image/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/=\s]+", value[2][0]):
             removed += 1
             return {"t": "Span", "c": [["", [], []], visit(value[1])]}

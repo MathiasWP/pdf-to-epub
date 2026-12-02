@@ -76,6 +76,8 @@ def inspect_epub(path):
                     toc.extend("".join(a.itertext()).strip() for a in nav.findall(".//h:a", NS))
         if not toc:
             errors.append("No navigable table of contents")
+        elif any(not title for title in toc):
+            errors.append("Empty title in table of contents")
         bodies = [trees[name].find("h:body", NS) for name in spine if name in trees]
         text = "\n".join(" ".join(body.itertext()) for body in bodies if body is not None)
         return {"errors": errors, "toc": toc, "images": image_count,
