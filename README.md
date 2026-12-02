@@ -6,15 +6,13 @@ Turn a PDF into a **reflowable EPUB 3** with chapters, a clickable table of cont
 
 ## Open the app
 
-1. [Download the source ZIP](https://github.com/MathiasWP/pdf-to-epub/archive/refs/heads/main.zip) and unzip it.
+1. [Download Reflow](https://github.com/MathiasWP/pdf-to-epub/releases/latest/download/Reflow-v0.2.0.zip) and unzip it.
 2. On **macOS**, double-click **Start Reflow.command**. On **Windows**, double-click **Start Reflow.bat**. On **Linux**, run `bash 'Start Reflow.command'`.
 3. Reflow opens in your browser. Drop in a PDF and choose **Convert to EPUB**.
 
 Install [Python 3.13](https://www.python.org/downloads/) first if you do not have Python 3.11–3.13. The launcher creates an isolated environment and installs the conversion engine on its first run; allow a few minutes and several hundred MB of disk space. Keep its terminal window open while using the app. Press Ctrl+C there to stop it.
 
 The launcher also sets up **EPUBCheck** when Java 8 or newer is available. Without Java, conversion and built-in book checks still work; the result clearly distinguishes them from full EPUB format validation. The tested EPUBCheck version is 5.2.1.
-
-> On the Mac where this project was built, Python, the engine and EPUBCheck are already installed. The launcher is ready to use.
 
 ## What you get
 
@@ -73,7 +71,7 @@ A successful conversion returns status `needs_review`, preserving the distinctio
 
 ## Expected output and repeatable tests
 
-The included original [sample PDF](examples/sample.pdf) must preserve two named chapters, both text markers, Norwegian characters, an illustration and its caption. [expected.json](examples/expected.json) specifies that contract:
+The included original [sample PDF](examples/sample.pdf) and [generated sample EPUB](examples/sample.epub) let you try the complete flow. The PDF must preserve two named chapters, both text markers, Norwegian characters, an illustration and its caption. [expected.json](examples/expected.json) specifies that contract:
 
 ```sh
 .venv/bin/pdf-to-epub examples/sample.pdf --out output/demo \

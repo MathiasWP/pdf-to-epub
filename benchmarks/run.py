@@ -17,6 +17,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from bs4 import BeautifulSoup
+from pdf_to_epub.inspect_epub import inspect_epub
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = [
@@ -72,6 +73,34 @@ def compare(reference, converted):
             "five_word_sequence_recall": round(sum((a5 & b5).values()) / max(1, sum(a5.values())), 4)}
 
 
+def structure_checks(case, path):
+    """Corpus-specific acceptance criteria catch losses that token overlap misses."""
+    info = inspect_epub(path)
+    failures = []
+    with ZipFile(path) as archive:
+        code_blocks = sum(len(ET.fromstring(archive.read(name)).findall('.//{http://www.w3.org/1999/xhtml}pre'))
+                          for name in archive.namelist() if name.endswith('.xhtml'))
+    if case == 'progit-full':
+        required = ['Getting Started', 'Git Basics', 'Git Branching', 'Git on the Server',
+                    'Distributed Git', 'GitHub', 'Git Tools', 'Customizing Git',
+                    'Git and Other Systems', 'Git Internals',
+                    'Appendix A: Git in Other Environments',
+                    'Appendix B: Embedding Git in your Applications',
+                    'Appendix C: Git Commands', 'Index']
+        actual = {' '.join(title.casefold().split()) for title in info['toc']}
+        failures.extend(f'Missing chapter in navigation: {title}' for title in required
+                        if ' '.join(title.casefold().split()) not in actual)
+        if code_blocks < 30:
+            failures.append('Programming examples were not preserved as code blocks')
+    if case in ('alice', 'alice-illustrated'):
+        chapters = {m[1].upper() for title in info['toc']
+                    if (m := re.match(r'chapter\s+([ivxlcdm]+)\b', title, re.I))}
+        expected = {'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'}
+        if chapters != expected:
+            failures.append(f'Chapter navigation mismatch: {sorted(chapters)}')
+    return {'status': 'failed' if failures else 'passed', 'errors': failures, 'code_blocks': code_blocks}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--name", default=datetime.now().strftime("run-%Y%m%d-%H%M%S"))
@@ -109,6 +138,10 @@ def main():
             if reference and result.returncode == 0:
                 row["reference_epub"] = reference
                 row["comparison"] = compare(epub_text(ROOT / "benchmarks/downloads" / reference), epub_text(output / "book.epub"))
+            if result.returncode == 0:
+                row['structure_checks'] = structure_checks(case, output / 'book.epub')
+                if row['structure_checks']['errors']:
+                    row['exit_code'] = 1
         if result.returncode:
             row["error"] = (run / f"{case}.log").read_text(errors="replace")[-1600:]
         summary["cases"].append(row)

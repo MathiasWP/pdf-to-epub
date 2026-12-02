@@ -30,9 +30,9 @@ Raw experiment records: [engine-comparison.json](engine-comparison.json).
 - **Chapters:** typography on covers can otherwise push real chapters down to heading level six. Explicit chapter labels are promoted; navigation includes all heading levels. Verified PDF bookmarks assist heading hierarchy; impossible destinations are ignored.
 - **Margins:** remove corroborated short repeating margin text and page numbers. Do not drop everything classified as a footer: that lost an actual figure caption in the original regression fixture.
 - **Illustrations:** recover missed vector/raster regions and residual figure ink in clean scans. Exclude pale code/callout backgrounds, which otherwise became duplicate images.
-- **Prose and code:** join clear page-boundary continuations, remove discretionary soft hyphens, and repair monospace gaps using glyph positions. Ambiguous hyphenation remains conservative. Code should still be checked before execution.
+- **Prose and code:** join clear page-boundary continuations, remove discretionary soft hyphens, and repair monospace gaps using glyph positions. Fonts with missing monospace flags are recognized from their actual glyph advances (this restored Pro Git’s code blocks). Code fences grow to safely contain Markdown examples inside books. Ambiguous hyphenation remains conservative. Code should still be checked before execution.
 - **OCR:** apply it to scan pages, preserving existing digital text. Incorrect letters and damaged scans still require proofreading.
-- **Packaging:** omit empty authors, replace invalid XML characters visibly, and report unreadable glyphs. Build from a sanitized Pandoc syntax tree so PDF text cannot request external resources.
+- **Packaging:** omit empty authors, replace invalid XML characters visibly, and report unreadable glyphs. Keep dollar signs and HTML examples literal so they cannot swallow later chapters into math or HTML containers. Use explicit UTF-8 across platforms. Build from a sanitized Pandoc syntax tree so PDF text cannot request external resources.
 - **Coverage:** report raw token overlap and body-only overlap. Text inside a diagram is intentionally represented visually, so a low raw score alone is not necessarily omitted prose. Neither metric proves reading order or semantic accuracy.
 
 ## Primary sources

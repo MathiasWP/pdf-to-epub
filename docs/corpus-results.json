@@ -1,0 +1,315 @@
+{
+  "evaluated_utc": "2026-12-02T18:26:29.295223+00:00",
+  "environment": "Intel Mac, macOS 15.7.9, Python 3.11.5",
+  "note": "Latest successful evaluation of each case during development. Programming books were repeated after the font and parser fixes. Timings are omitted because jobs overlapped. Metrics are diagnostics, not an accuracy guarantee.",
+  "regression_tests": {
+    "passed": 12,
+    "platforms": [
+      "Linux",
+      "macOS",
+      "Windows"
+    ],
+    "run_url": "https://github.com/MathiasWP/pdf-to-epub/actions/runs/46939902652"
+  },
+  "cases": [
+    {
+      "id": "progit-chapter1",
+      "source": "progit-chapter1.pdf",
+      "pages": 16,
+      "epubcheck": "passed",
+      "images": 7,
+      "toc_entries": 25,
+      "source_token_coverage": 0.9953,
+      "body_token_coverage": 0.9953,
+      "structure_checks": {
+        "status": "passed",
+        "errors": [],
+        "code_blocks": 30
+      },
+      "engine_versions": {
+        "pymupdf": "1.28.2",
+        "pymupdf-layout": "1.28.2",
+        "pymupdf4llm": "1.28.2",
+        "pypandoc_binary": "1.17"
+      },
+      "warnings": [
+        "Review chapter boundaries, reading order, images, tables and footnotes against the PDF."
+      ]
+    },
+    {
+      "id": "thinkpython-chapters",
+      "source": "thinkpython2-chapters1-2.pdf",
+      "pages": 20,
+      "epubcheck": "passed",
+      "images": 0,
+      "toc_entries": 27,
+      "source_token_coverage": 0.9863,
+      "body_token_coverage": 0.9863,
+      "structure_checks": {
+        "status": "passed",
+        "errors": [],
+        "code_blocks": 45
+      },
+      "engine_versions": {
+        "pymupdf": "1.28.2",
+        "pymupdf-layout": "1.28.2",
+        "pymupdf4llm": "1.28.2",
+        "pypandoc_binary": "1.17"
+      },
+      "warnings": [
+        "Review chapter boundaries, reading order, images, tables and footnotes against the PDF."
+      ]
+    },
+    {
+      "id": "byte-basics",
+      "source": "byte-of-python-basics.pdf",
+      "pages": 9,
+      "epubcheck": "passed",
+      "images": 1,
+      "toc_entries": 25,
+      "source_token_coverage": 0.9928,
+      "body_token_coverage": 0.9928,
+      "structure_checks": {
+        "status": "passed",
+        "errors": [],
+        "code_blocks": 32
+      },
+      "engine_versions": {
+        "pymupdf": "1.28.2",
+        "pymupdf-layout": "1.28.2",
+        "pymupdf4llm": "1.28.2",
+        "pypandoc_binary": "1.17"
+      },
+      "warnings": [
+        "Review chapter boundaries, reading order, images, tables and footnotes against the PDF."
+      ]
+    },
+    {
+      "id": "docling-paper",
+      "source": "docling-2408.09869v5.pdf",
+      "pages": 9,
+      "epubcheck": "passed",
+      "images": 7,
+      "toc_entries": 19,
+      "source_token_coverage": 0.5737,
+      "body_token_coverage": 0.9831,
+      "structure_checks": {
+        "status": "passed",
+        "errors": [],
+        "code_blocks": 2
+      },
+      "engine_versions": {
+        "pymupdf": "1.28.2",
+        "pymupdf-layout": "1.28.2",
+        "pymupdf4llm": "1.28.2",
+        "pypandoc_binary": "1.17"
+      },
+      "warnings": [
+        "The extraction contained 8 unreadable character(s), shown as �. Check the original PDF at these positions.",
+        "Review chapter boundaries, reading order, images, tables and footnotes against the PDF."
+      ]
+    },
+    {
+      "id": "bert-paper",
+      "source": "bert-N19-1423.pdf",
+      "pages": 16,
+      "epubcheck": "passed",
+      "images": 4,
+      "toc_entries": 35,
+      "source_token_coverage": 0.9299,
+      "body_token_coverage": 0.9451,
+      "structure_checks": {
+        "status": "passed",
+        "errors": [],
+        "code_blocks": 1
+      },
+      "engine_versions": {
+        "pymupdf": "1.28.2",
+        "pymupdf-layout": "1.28.2",
+        "pymupdf4llm": "1.28.2",
+        "pypandoc_binary": "1.17"
+      },
+      "warnings": [
+        "Review chapter boundaries, reading order, images, tables and footnotes against the PDF.",
+        "Only 94.5% of source text outside illustrations appears in the output. Review for omissions."
+      ]
+    },
+    {
+      "id": "scan",
+      "source": "thinkpython2-simulated-scan.pdf",
+      "pages": 3,
+      "epubcheck": "passed",
+      "images": 0,
+      "toc_entries": 6,
+      "source_token_coverage": null,
+      "body_token_coverage": null,
+      "structure_checks": {
+        "status": "passed",
+        "errors": [],
+        "code_blocks": 0
+      },
+      "engine_versions": {
+        "pymupdf": "1.28.2",
+        "pymupdf-layout": "1.28.2",
+        "pymupdf4llm": "1.28.2",
+        "pypandoc_binary": "1.17"
+      },
+      "warnings": [
+        "OCR was used on 3 scanned pages. Check names, numbers and illustrations against the PDF.",
+        "Review chapter boundaries, reading order, images, tables and footnotes against the PDF."
+      ]
+    },
+    {
+      "id": "alice",
+      "source": "alice-mestremateo.pdf",
+      "pages": 102,
+      "epubcheck": "passed",
+      "images": 4,
+      "toc_entries": 31,
+      "source_token_coverage": 0.9825,
+      "body_token_coverage": 0.9825,
+      "structure_checks": {
+        "status": "passed",
+        "errors": [],
+        "code_blocks": 0
+      },
+      "engine_versions": {
+        "pymupdf": "1.28.2",
+        "pymupdf-layout": "1.28.2",
+        "pymupdf4llm": "1.28.2",
+        "pypandoc_binary": "1.17"
+      },
+      "warnings": [
+        "Review chapter boundaries, reading order, images, tables and footnotes against the PDF."
+      ],
+      "reference_epub": "alice-mestremateo.epub",
+      "comparison": {
+        "reference_words": 27751,
+        "output_words": 27989,
+        "token_recall": 0.9999,
+        "token_precision": 0.9914,
+        "token_f1": 0.9956,
+        "five_word_sequence_recall": 0.9989
+      }
+    },
+    {
+      "id": "byte-full",
+      "source": "byte-of-python.pdf",
+      "pages": 130,
+      "epubcheck": "passed",
+      "images": 10,
+      "toc_entries": 294,
+      "source_token_coverage": 0.9942,
+      "body_token_coverage": 0.9942,
+      "structure_checks": {
+        "status": "passed",
+        "errors": [],
+        "code_blocks": 162
+      },
+      "engine_versions": {
+        "pymupdf": "1.28.2",
+        "pymupdf-layout": "1.28.2",
+        "pymupdf4llm": "1.28.2",
+        "pypandoc_binary": "1.17"
+      },
+      "warnings": [
+        "The PDF's bookmarks all point to one page; chapters were inferred from the page content.",
+        "Review chapter boundaries, reading order, images, tables and footnotes against the PDF."
+      ],
+      "reference_epub": "byte-of-python.epub",
+      "comparison": {
+        "reference_words": 39820,
+        "output_words": 40454,
+        "token_recall": 0.9973,
+        "token_precision": 0.9817,
+        "token_f1": 0.9895,
+        "five_word_sequence_recall": 0.9851
+      }
+    },
+    {
+      "id": "progit-full",
+      "source": "progit-2.1.450.pdf",
+      "pages": 501,
+      "epubcheck": "passed",
+      "images": 195,
+      "toc_entries": 543,
+      "source_token_coverage": 0.9956,
+      "body_token_coverage": 0.9957,
+      "structure_checks": {
+        "status": "passed",
+        "errors": [],
+        "code_blocks": 1437
+      },
+      "engine_versions": {
+        "pymupdf": "1.28.2",
+        "pymupdf-layout": "1.28.2",
+        "pymupdf4llm": "1.28.2",
+        "pypandoc_binary": "1.17"
+      },
+      "warnings": [
+        "OCR was used on 1 scanned pages. Check names, numbers and illustrations against the PDF.",
+        "Review chapter boundaries, reading order, images, tables and footnotes against the PDF."
+      ],
+      "reference_epub": "progit-2.1.450.epub",
+      "comparison": {
+        "reference_words": 147417,
+        "output_words": 149348,
+        "token_recall": 0.9994,
+        "token_precision": 0.9865,
+        "token_f1": 0.9929,
+        "five_word_sequence_recall": 0.9949
+      }
+    },
+    {
+      "id": "thinkpython-full",
+      "source": "thinkpython2-2.4.1.pdf",
+      "pages": 244,
+      "epubcheck": "passed",
+      "images": 31,
+      "toc_entries": 258,
+      "source_token_coverage": 0.9872,
+      "body_token_coverage": 0.9891,
+      "structure_checks": {
+        "status": "passed",
+        "errors": [],
+        "code_blocks": 656
+      },
+      "engine_versions": {
+        "pymupdf": "1.28.2",
+        "pymupdf-layout": "1.28.2",
+        "pymupdf4llm": "1.28.2",
+        "pypandoc_binary": "1.17"
+      },
+      "warnings": [
+        "Review chapter boundaries, reading order, images, tables and footnotes against the PDF."
+      ]
+    },
+    {
+      "id": "alice-illustrated",
+      "source": "alice-adobe.pdf",
+      "pages": 105,
+      "epubcheck": "passed",
+      "images": 56,
+      "toc_entries": 24,
+      "source_token_coverage": 0.9032,
+      "body_token_coverage": 0.9117,
+      "structure_checks": {
+        "status": "passed",
+        "errors": [],
+        "code_blocks": 0
+      },
+      "engine_versions": {
+        "pymupdf": "1.28.2",
+        "pymupdf-layout": "1.28.2",
+        "pymupdf4llm": "1.28.2",
+        "pypandoc_binary": "1.17"
+      },
+      "warnings": [
+        "Review chapter boundaries, reading order, images, tables and footnotes against the PDF.",
+        "Only 91.2% of source text outside illustrations appears in the output. Review for omissions."
+      ]
+    }
+  ],
+  "conversion_cases": 11,
+  "pages_including_excerpts": 1155
+}

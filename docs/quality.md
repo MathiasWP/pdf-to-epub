@@ -34,3 +34,32 @@ No physical Kindle/Kobo device was used. Browser preview and EPUBCheck cover lay
 To run a smaller subset, add `--cases alice byte-full`. The benchmark writes logs, per-book reports and a JSON summary under `benchmarks/runs/NAME/`. `extractor_sha256` identifies the extraction code used. The runner detects EPUBCheck in the local vendor directory, `EPUBCHECK_JAR`, or the launcher's default cache; if none is installed, results explicitly say `not_run`.
 
 Recreated excerpt PDFs may have different binary hashes because PDF identifiers and creation metadata vary; their source hashes, page ranges and raster DPI are declared. Metrics are not statistically representative of all PDFs. Local timings include concurrent work and should not be interpreted as controlled performance benchmarks.
+## Recorded corpus results
+
+The latest successful evaluation contains **11 conversion cases / 1,155 pages**, including excerpts and a simulated scan. All pass EPUBCheck. The seven full source PDFs account for 1,107 pages. [Machine-readable results](corpus-results.json) include versions, warnings and structural checks.
+
+| Case | Pages | Images | TOC entries | Body token coverage |
+| --- | ---: | ---: | ---: | ---: |
+| progit-chapter1 | 16 | 7 | 25 | 99.53% |
+| thinkpython-chapters | 20 | 0 | 27 | 98.63% |
+| byte-basics | 9 | 1 | 25 | 99.28% |
+| docling-paper | 9 | 7 | 19 | 98.31% |
+| bert-paper | 16 | 4 | 35 | 94.51% |
+| scan | 3 | 0 | 6 | OCR: no source text layer |
+| alice | 102 | 4 | 31 | 98.25% |
+| byte-full | 130 | 10 | 294 | 99.42% |
+| progit-full | 501 | 195 | 543 | 99.57% |
+| thinkpython-full | 244 | 31 | 258 | 98.91% |
+| alice-illustrated | 105 | 56 | 24 | 91.17% |
+
+### Independent publisher EPUB comparisons
+
+| Book | Reference words | Word recall | Five-word sequence recall |
+| --- | ---: | ---: | ---: |
+| alice | 27,751 | 99.99% | 99.89% |
+| byte-full | 39,820 | 99.73% | 98.51% |
+| progit-full | 147,417 | 99.94% | 99.49% |
+
+Pro Git additionally requires all main chapters, appendices and the index in navigation, plus at least 30 real code blocks. Both Alice editions require all twelve chapter numbers. These checks caught failures that high word-overlap scores did not reveal.
+
+The Adobe Alice edition includes recurring navigation/interface text. Removing that clutter lowers its raw/body overlap scores; these metrics still include the removed margin text. Treat its two-page spreads as a review case, not as an established quality guarantee.
