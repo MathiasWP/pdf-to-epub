@@ -1,0 +1,27 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  convert:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: pip
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[dev]"
+      - name: Set up EPUBCheck
+        run: python -c "import os; from scripts.bootstrap import validator; validator(); jar=os.environ['EPUBCHECK_JAR']; open(os.environ['GITHUB_ENV'],'a').write('EPUBCHECK_JAR='+jar+'\n')"
+      - run: python -m pytest -q
+      - run: python -m pip check

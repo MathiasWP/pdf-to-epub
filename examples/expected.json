@@ -1,0 +1,11 @@
+{
+  "toc": ["Chapter One: A Fresh Page", "Chapter Two: Room to Read"],
+  "required_text": [
+    "blue lantern by the harbour",
+    "every chapter has a place",
+    "Figure 1. Four bars increase from left to right.",
+    "Norwegian letters also belong in the book: æ, ø and å."
+  ],
+  "minimum_images": 1,
+  "forbidden_text": ["This sentence was never in the source PDF."]
+}

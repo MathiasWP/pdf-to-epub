@@ -1,0 +1,394 @@
+{
+  "schema_version": 1,
+  "retrieved_at_utc": "2026-12-02T17:09:56.318272+00:00",
+  "purpose": "Local conversion quality benchmark corpus; downloaded books, papers, excerpts, and converted outputs are not included in the public source repository.",
+  "redistribute_downloads": false,
+  "documents": [
+    {
+      "id": "progit",
+      "title": "Pro Git, Second Edition",
+      "authors": [
+        "Scott Chacon",
+        "Ben Straub"
+      ],
+      "edition": "2.1.450",
+      "source_page": "https://git-scm.com/book/en/v2",
+      "release_page": "https://github.com/progit/progit2/releases/tag/2.1.450",
+      "license": {
+        "name": "CC BY-NC-SA 3.0",
+        "evidence_url": "https://git-scm.com/book/en/v2",
+        "scope": "Book content; separate from converter code license"
+      },
+      "matched_pdf_epub": true,
+      "same_edition": true,
+      "match_evidence": "Both files are assets of the identical author-maintained GitHub release tag.",
+      "features": [
+        "long illustrated technical book",
+        "nested PDF outline",
+        "code blocks",
+        "raster diagrams",
+        "running headers",
+        "hyphenated line breaks"
+      ],
+      "files": [
+        {
+          "path": "downloads/progit-2.1.450.pdf",
+          "url": "https://github.com/progit/progit2/releases/download/2.1.450/progit.pdf",
+          "type": "pdf",
+          "bytes": 18847129,
+          "sha256": "403f4051cdca2c585361d85f6e87d5dd87d8c544fc91dced007711babe81e8ef",
+          "pages": 501,
+          "outline_entries": 123,
+          "distinct_outline_pages": 103,
+          "embedded_raster_image_occurrences": 188
+        },
+        {
+          "path": "downloads/progit-2.1.450.epub",
+          "url": "https://github.com/progit/progit2/releases/download/2.1.450/progit.epub",
+          "type": "epub",
+          "bytes": 13986361,
+          "sha256": "ed3e5e9f5b7da9c05fae7ac2fcfaaa887e5df196a4a07b59ffed832818f73ae1",
+          "zip_entries": 231
+        }
+      ]
+    },
+    {
+      "id": "byte-of-python",
+      "title": "A Byte of Python",
+      "authors": [
+        "Swaroop C H"
+      ],
+      "edition": "v84f4dd8d6f09836fa58226eaafe922b8a7baabc6",
+      "source_page": "https://python.swaroopch.com/",
+      "release_page": "https://github.com/swaroopch/byte-of-python/releases/tag/v84f4dd8d6f09836fa58226eaafe922b8a7baabc6",
+      "license": {
+        "name": "CC BY-SA 4.0 (book); BSD-3-Clause (code examples unless noted)",
+        "evidence_url": "https://python.swaroopch.com/",
+        "scope": "Book with attribution requirements on the source page"
+      },
+      "matched_pdf_epub": true,
+      "same_edition": true,
+      "match_evidence": "Both files are assets of the identical author-maintained GitHub release tag.",
+      "features": [
+        "code blocks",
+        "screenshots",
+        "lists",
+        "invalid PDF outline destinations",
+        "repeated running header"
+      ],
+      "known_source_defects": [
+        "25 PDF outline entries all resolve to page 1; do not trust those destinations for chapters."
+      ],
+      "files": [
+        {
+          "path": "downloads/byte-of-python.pdf",
+          "url": "https://github.com/swaroopch/byte-of-python/releases/download/v84f4dd8d6f09836fa58226eaafe922b8a7baabc6/byte-of-python.pdf",
+          "type": "pdf",
+          "bytes": 2744743,
+          "sha256": "4b7556ade90f8f1b0400c347aac52b391678f1af04fef55af79935c86b010a8a",
+          "pages": 130,
+          "outline_entries": 25,
+          "distinct_outline_pages": 1,
+          "embedded_raster_image_occurrences": 10
+        },
+        {
+          "path": "downloads/byte-of-python.epub",
+          "url": "https://github.com/swaroopch/byte-of-python/releases/download/v84f4dd8d6f09836fa58226eaafe922b8a7baabc6/byte-of-python.epub",
+          "type": "epub",
+          "bytes": 2701100,
+          "sha256": "08f422fcb468617ea418781e1ebc0249f43ab65dd01265dc69c8ca95636f16a6",
+          "zip_entries": 45
+        }
+      ]
+    },
+    {
+      "id": "think-python-2",
+      "title": "Think Python, Second Edition",
+      "authors": [
+        "Allen B. Downey"
+      ],
+      "edition": "2.4.1",
+      "source_page": "https://greenteapress.com/wp/think-python-2e/",
+      "release_page": "https://github.com/AllenDowney/ThinkPython2/releases/tag/v2.4.1",
+      "license": {
+        "name": "CC BY-NC 3.0 Unported",
+        "evidence_url": "https://greenteapress.com/wp/think-python-2e/",
+        "scope": "Book content"
+      },
+      "matched_pdf_epub": false,
+      "same_edition": null,
+      "features": [
+        "textbook",
+        "code blocks",
+        "vector-only diagrams",
+        "nested PDF outline",
+        "exercises",
+        "index"
+      ],
+      "files": [
+        {
+          "path": "downloads/thinkpython2-2.4.1.pdf",
+          "url": "https://github.com/AllenDowney/ThinkPython2/releases/download/v2.4.1/thinkpython2.pdf",
+          "type": "pdf",
+          "bytes": 907689,
+          "sha256": "6033000bac3f9268ad75ee041bf8e5d9a3bc8a33bb156399cbd014918cb59f94",
+          "pages": 244,
+          "outline_entries": 240,
+          "distinct_outline_pages": 169,
+          "embedded_raster_image_occurrences": 0
+        }
+      ]
+    },
+    {
+      "id": "alice-mestremateo",
+      "title": "Alice's Adventures in Wonderland",
+      "authors": [
+        "Lewis Carroll"
+      ],
+      "edition": "Biblioteca Dixital Mestre Mateo WC-001 (downloaded 2026-12-02)",
+      "source_page": "https://www.mestremateo.org/en/biblioteca/obras/alices-adventures-in-wonderland.html",
+      "license": {
+        "name": "Public-domain source text; edition/design rights not separately specified",
+        "evidence_url": "https://www.mestremateo.org/en/biblioteca/obras/alices-adventures-in-wonderland.html",
+        "scope": "Publisher marks Rights: Public domain and separately credits editing and design to Asociaci\u00f3n Cultural Mestre Mateo; no blanket license claimed for the full digital edition."
+      },
+      "matched_pdf_epub": true,
+      "same_edition": true,
+      "match_evidence": "PDF and EPUB are the two formats listed for WC-001 on the same publisher edition page; not an immutable release.",
+      "features": [
+        "fiction",
+        "no PDF outline",
+        "chapter headings",
+        "poetry",
+        "dialogue",
+        "front matter",
+        "printed table of contents"
+      ],
+      "files": [
+        {
+          "path": "downloads/alice-mestremateo.pdf",
+          "url": "https://www.mestremateo.org/media/biblioteca/obras/alices-adventures-in-wonderland.pdf",
+          "type": "pdf",
+          "bytes": 967735,
+          "sha256": "d30e66a94564fa24492f599624e8f4900f519a50bcd6835b53bf659fda2c6e4f",
+          "pages": 102,
+          "outline_entries": 0,
+          "distinct_outline_pages": 0,
+          "embedded_raster_image_occurrences": 3
+        },
+        {
+          "path": "downloads/alice-mestremateo.epub",
+          "url": "https://www.mestremateo.org/media/biblioteca/obras/alices-adventures-in-wonderland.epub",
+          "type": "epub",
+          "bytes": 485609,
+          "sha256": "fbbe3c0db92a36869cfc19190dbe0b3b9e65b4594106ce1379de96ab1a102962",
+          "zip_entries": 30
+        }
+      ]
+    },
+    {
+      "id": "alice-adobe",
+      "title": "Alice's Adventures in Wonderland (BookVirtual/VolumeOne digital edition)",
+      "authors": [
+        "Lewis Carroll",
+        "John Tenniel (illustrations)"
+      ],
+      "edition": "BookVirtual Digital Edition v1.2, November 2000",
+      "source_page": "https://www.adobe.com/be_en/active-use/pdf/Alice_in_Wonderland.pdf",
+      "license": {
+        "name": "Public-domain literary text and original illustrations; digital interface copyright 2000 BookVirtual, all rights reserved",
+        "evidence_url": "https://www.adobe.com/be_en/active-use/pdf/Alice_in_Wonderland.pdf",
+        "scope": "Publicly downloadable Adobe-hosted test PDF; do not label the complete PDF openly licensed."
+      },
+      "matched_pdf_epub": false,
+      "same_edition": false,
+      "reference_note": "Mestre Mateo EPUB may be used for content sanity checks only; editions and front matter differ.",
+      "features": [
+        "illustrated fiction",
+        "two-page spreads",
+        "interactive navigation text",
+        "running header/footer clutter",
+        "historical typography"
+      ],
+      "files": [
+        {
+          "path": "downloads/alice-adobe.pdf",
+          "url": "https://www.adobe.com/be_en/active-use/pdf/Alice_in_Wonderland.pdf",
+          "type": "pdf",
+          "bytes": 3083601,
+          "sha256": "1c0c562156d0cc0d61f42e5c3c05585399b1507c5a65fcec7949b298385f8715",
+          "pages": 105,
+          "outline_entries": 17,
+          "distinct_outline_pages": 17,
+          "embedded_raster_image_occurrences": 250
+        }
+      ]
+    },
+    {
+      "id": "docling-report",
+      "title": "Docling Technical Report",
+      "authors": [
+        "Christoph Auer et al."
+      ],
+      "edition": "arXiv:2408.09869v5",
+      "source_page": "https://arxiv.org/abs/2408.09869v5",
+      "license": {
+        "name": "CC BY 4.0",
+        "evidence_url": "https://arxiv.org/abs/2408.09869",
+        "scope": "Paper license linked from arXiv abstract page; distinct from Docling software MIT license."
+      },
+      "matched_pdf_epub": false,
+      "same_edition": null,
+      "features": [
+        "technical report",
+        "figures",
+        "tables",
+        "captions",
+        "references",
+        "outline"
+      ],
+      "files": [
+        {
+          "path": "downloads/docling-2408.09869v5.pdf",
+          "url": "https://arxiv.org/pdf/2408.09869v5",
+          "type": "pdf",
+          "bytes": 5566575,
+          "sha256": "82dd470712ce8389f19f20eb9330475e2166a281f8c7990a9f1d0763d73b4d22",
+          "pages": 9,
+          "outline_entries": 10,
+          "distinct_outline_pages": 5,
+          "embedded_raster_image_occurrences": 25
+        }
+      ]
+    },
+    {
+      "id": "bert",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+      "authors": [
+        "Jacob Devlin",
+        "Ming-Wei Chang",
+        "Kenton Lee",
+        "Kristina Toutanova"
+      ],
+      "edition": "NAACL 2019, N19-1423",
+      "source_page": "https://aclanthology.org/N19-1423/",
+      "license": {
+        "name": "CC BY 4.0",
+        "evidence_url": "https://aclanthology.org/N19-1423/",
+        "scope": "ACL Anthology materials published in or after 2016 are CC BY 4.0, per page footer."
+      },
+      "matched_pdf_epub": false,
+      "same_edition": null,
+      "features": [
+        "two-column article",
+        "full-width figures",
+        "tables",
+        "math",
+        "footnotes",
+        "bibliography",
+        "no PDF outline"
+      ],
+      "files": [
+        {
+          "path": "downloads/bert-N19-1423.pdf",
+          "url": "https://aclanthology.org/N19-1423.pdf",
+          "type": "pdf",
+          "bytes": 786279,
+          "sha256": "987545ffb087f1ece898142c403a516baeabeb70ce19089397fac6f7db12c3d4",
+          "pages": 16,
+          "outline_entries": 0,
+          "distinct_outline_pages": 0,
+          "embedded_raster_image_occurrences": 34
+        }
+      ]
+    }
+  ],
+  "derived_files": [
+    {
+      "path": "downloads/progit-chapter1.pdf",
+      "url": null,
+      "type": "pdf",
+      "bytes": 585336,
+      "sha256": "67837d7b3fe8051c0f754dd528330007dbd6502381836b76cbf47168f490e969",
+      "pages": 16,
+      "outline_entries": 9,
+      "distinct_outline_pages": 6,
+      "embedded_raster_image_occurrences": 7,
+      "derived_from": "downloads/progit-2.1.450.pdf",
+      "source_pdf_pages_1_based": [
+        16,
+        31
+      ],
+      "transformation": "Text/vector PDF excerpt retaining outlines within the selected page range.",
+      "redistribute": false
+    },
+    {
+      "path": "downloads/thinkpython2-chapters1-2.pdf",
+      "url": null,
+      "type": "pdf",
+      "bytes": 186688,
+      "sha256": "2be6e84a1915b1422b97a454eea4defe0b8942bc99383297d93b8fbb717c3598",
+      "pages": 20,
+      "outline_entries": 27,
+      "distinct_outline_pages": 16,
+      "embedded_raster_image_occurrences": 0,
+      "derived_from": "downloads/thinkpython2-2.4.1.pdf",
+      "source_pdf_pages_1_based": [
+        23,
+        42
+      ],
+      "transformation": "Text/vector PDF excerpt retaining outlines within the selected page range.",
+      "redistribute": false
+    },
+    {
+      "path": "downloads/byte-of-python-basics.pdf",
+      "url": null,
+      "type": "pdf",
+      "bytes": 463552,
+      "sha256": "3c21449b0141c9a6b2bf3b18234bd831b7fc58037ae7ea8d5ac6080a46885211",
+      "pages": 9,
+      "outline_entries": 0,
+      "distinct_outline_pages": 0,
+      "embedded_raster_image_occurrences": 1,
+      "derived_from": "downloads/byte-of-python.pdf",
+      "source_pdf_pages_1_based": [
+        27,
+        35
+      ],
+      "transformation": "Text/vector PDF excerpt retaining outlines within the selected page range.",
+      "redistribute": false
+    },
+    {
+      "path": "downloads/thinkpython2-simulated-scan.pdf",
+      "url": null,
+      "type": "pdf",
+      "bytes": 663359,
+      "sha256": "d6ddc45ad4e0af901280e8086ae391fdaefd5bb62951cd15d3690a216fe184b3",
+      "pages": 3,
+      "outline_entries": 0,
+      "distinct_outline_pages": 0,
+      "embedded_raster_image_occurrences": 3,
+      "derived_from": "downloads/thinkpython2-2.4.1.pdf",
+      "source_pdf_pages_1_based": [
+        23,
+        25
+      ],
+      "transformation": "Simulated clean scan: pages rasterized at 150 DPI with no text layer. This is not a historic or physically scanned document.",
+      "redistribute": false
+    }
+  ],
+  "unavailable_sources": [
+    {
+      "url": "https://www.gutenberg.org/ebooks/11.epub3.images",
+      "reason": "HTTP 503 during download; alternate Gutenberg cache URL also returned 503. Used publisher-matched Mestre Mateo PDF/EPUB instead."
+    }
+  ],
+  "benchmark_plan": [
+    "Run full-book text extraction and EPUB conversion on Pro Git, Byte of Python, Think Python, and both Alice editions.",
+    "Compare normalized paragraph content and headings against same-edition reference EPUBs for Pro Git, Byte of Python, and Mestre Mateo Alice; exclude publisher front matter only when declared, and report omissions and reordered passages rather than only fuzzy similarity.",
+    "Verify chapters, TOC target existence, image inclusion, code whitespace, paragraphs across page boundaries, running-header suppression, and prose line dehyphenation.",
+    "Run BERT and Docling as complex-layout stress tests; visually inspect column order, figure placement, tables, equations, and footnotes. Do not equate valid EPUB packaging with faithful layout reconstruction.",
+    "Use the simulated scan to verify OCR/no-text detection. It is a clean rasterized synthetic scan and does not establish performance on skewed or degraded historical scans.",
+    "Validate each generated EPUB with EPUBCheck, then inspect representative chapter starts, figure pages, and code pages at narrow e-reader widths."
+  ]
+}

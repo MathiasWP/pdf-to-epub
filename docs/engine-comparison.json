@@ -1,0 +1,134 @@
+{
+  "environment": {
+    "date": "2026-12-02",
+    "cpu_arch": "x86_64",
+    "os": "macOS 15.7.9",
+    "python": "3.11.5",
+    "pip": "26.3"
+  },
+  "note": "Single-run extraction timings; first min(12,total_pages) pages. Baseline defaults; layout header=False/footer=False/use_ocr=False. Both write_images=True. Heading/image counts are diagnostics, not accuracy scores.",
+  "engines": {
+    "baseline": {
+      "pymupdf": "1.26.7",
+      "pymupdf4llm": "0.0.27"
+    },
+    "layout": {
+      "pymupdf": "1.28.2",
+      "pymupdf4llm": "1.28.2",
+      "pymupdf-layout": "1.28.2",
+      "onnxruntime": "1.23.2",
+      "numpy": "1.26.4"
+    }
+  },
+  "runs": [
+    {
+      "input": "sample.pdf",
+      "pages": 2,
+      "baseline": {
+        "seconds": 0.1,
+        "markdown_chars": 673,
+        "heading_count": 2,
+        "image_count": 1
+      },
+      "layout": {
+        "seconds": 1.03,
+        "markdown_chars": 679,
+        "heading_count": 2,
+        "image_count": 1
+      }
+    },
+    {
+      "input": "alice-adobe.pdf",
+      "pages": 12,
+      "baseline": {
+        "seconds": 17.0,
+        "markdown_chars": 2987,
+        "heading_count": 3,
+        "image_count": 23
+      },
+      "layout": {
+        "seconds": 8.07,
+        "markdown_chars": 12823,
+        "heading_count": 12,
+        "image_count": 1
+      }
+    },
+    {
+      "input": "docling-2408.09869v5.pdf",
+      "pages": 9,
+      "baseline": {
+        "seconds": 41.12,
+        "markdown_chars": 38770,
+        "heading_count": 1,
+        "image_count": 9
+      },
+      "layout": {
+        "seconds": 21.38,
+        "markdown_chars": 45319,
+        "heading_count": 18,
+        "image_count": 7
+      }
+    },
+    {
+      "input": "thinkpython2-2.4.1.pdf",
+      "pages": 12,
+      "baseline": {
+        "seconds": 7.01,
+        "markdown_chars": 17999,
+        "heading_count": 9,
+        "image_count": 0
+      },
+      "layout": {
+        "seconds": 11.27,
+        "markdown_chars": 17552,
+        "heading_count": 6,
+        "image_count": 0
+      }
+    }
+  ],
+  "ocr_test": {
+    "input": "rasterized sample.pdf at220dpi",
+    "engine": "layout1.28.2 + installed Tesseract eng",
+    "ocr_dpi": 300,
+    "seconds": 3.29,
+    "english_markers_preserved": true,
+    "norwegian_characters_preserved": false,
+    "figure_detected": false,
+    "residual_ink_figure_recovered": true,
+    "residual_figure_rect_pdf_points": [
+      77,
+      291,
+      361,
+      413.5
+    ]
+  },
+  "marker_exploratory": {
+    "version": "2.2.1",
+    "mode": "fast",
+    "venv_size_mb": 764,
+    "tests": [
+      {
+        "input": "sample.pdf",
+        "reported_cli_seconds": 11.69,
+        "image_count": 0
+      },
+      {
+        "input": "scanned-sample.pdf",
+        "reported_cli_seconds": 7.17,
+        "norwegian_characters_preserved": true,
+        "image_count": 0
+      },
+      {
+        "input": "alice-adobe.pdf",
+        "pages": "0-11",
+        "reported_cli_seconds": 12.95,
+        "findings": [
+          "running headers removed better than layout",
+          "false non-Latin characters introduced",
+          "interactive PDF UI misclassified as table",
+          "frontmatter title fragmented"
+        ]
+      }
+    ]
+  }
+}

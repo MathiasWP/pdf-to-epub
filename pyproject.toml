@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdf-to-epub"
+version = "0.2.0"
+description = "Local PDF to reflowable EPUB conversion with reviewable intermediate output"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "pymupdf==1.28.2",
+  "pymupdf-layout==1.28.2",
+  "pymupdf4llm==1.28.2",
+  "pypandoc_binary==1.17",
+  "Flask>=3.1,<4",
+  "waitress>=3,<4",
+  "beautifulsoup4>=4.12,<5",
+  "Pillow>=11,<14",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "reportlab>=4,<6"]
+
+[project.scripts]
+pdf-to-epub = "pdf_to_epub.cli:main"
+reflow = "pdf_to_epub.web:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pdf_to_epub = ["*.css", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
