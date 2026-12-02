@@ -179,6 +179,7 @@ export async function convertPDF(mupdf,bytes,options={},hooks={}) {
         const bounds=page.getBounds(),width=bounds[2]-bounds[0],height=bounds[3]-bounds[1];
         const data=readPage(page);
         const text=data.lines.map(textOf).join(' '),scan=data.images.reduce((n,im)=>n+area(im.box),0)>area(bounds)*.8 || data.images.some(im=>area(im.box)>area(bounds)*.65);
+        const legacyOCR=scan&&hiddenTextOnly(mupdf,page);
         let recognized=false;
         if((scan&&text.trim().length<100)||options.ocr==='always'||(!text.trim()&&data.images.length)) {
           if(!ocr && text.trim().length<20)throw Error(`Page ${number} is scanned and needs OCR. Enable it in Conversion settings.`);
@@ -189,7 +190,7 @@ export async function convertPDF(mupdf,bytes,options={},hooks={}) {
             data.lines=ocrLines(result,scale,bounds);recognized=true;report.ocrPages.push(number);
             if(result.confidence<80)report.issues.push({page:number,message:`OCR confidence is ${Math.round(result.confidence)}%. Compare this page with the original.`});
           }
-        } else if(scan && hiddenTextOnly(mupdf,page)) {report.existingOCRPages.push(number);await repairInitials(mupdf,page,data,bounds,ocr,report,number);}
+        } else if(legacyOCR) {report.existingOCRPages.push(number);await repairInitials(mupdf,page,data,bounds,ocr,report,number);}
         if(scan && !recognized)data.lines=normalizeScanLines(data.lines);
         const images=[];
         const addImage=box=>{if(area(box)<100)return;const id=`p${number}-${images.length+1}`;images.push({id,box,data:png(mupdf,page,box,150)});};
@@ -215,7 +216,8 @@ export async function convertPDF(mupdf,bytes,options={},hooks={}) {
         // Normalize nonzero crop-box origins for page layout inference.
         for(const l of data.lines)l.box=[l.box[0]-bounds[0],l.box[1]-bounds[1],l.box[2]-bounds[0],l.box[3]-bounds[1]];
         for(const im of images)im.box=[im.box[0]-bounds[0],im.box[1]-bounds[1],im.box[2]-bounds[0],im.box[3]-bounds[1]];
-        pages.push({number,width,height,lines:data.lines,images:images.sort((a,b)=>a.box[1]-b.box[1]),ocr:recognized,scan});
+        const extracted={number,width,height,lines:data.lines,images:images.sort((a,b)=>a.box[1]-b.box[1]),ocr:recognized,legacyOCR:legacyOCR&&!recognized,scan};
+        pages.push(extracted);hooks.page?.(extracted);
       }finally{page.destroy();mupdf.emptyStore();}
     }
     progress({stage:'Building chapters and table of contents',value:.93});

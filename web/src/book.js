@@ -80,6 +80,12 @@ export function assembleBook(pages, outline, metadata, report) {
     const marks=outline.filter(o=>o.page===p.number);
     if(marks.length && !section?.blocks.length)start(marks[0].title,p.number);
     else if(marks.length && section?.page!==p.number) {start(marks[0].title,p.number);previousLine=null;lastHeading=null;}
+    const opening=lines.find(l=>textOf(l).trim().length>25);
+    if(!outline.length && p.scan && p.number>1 && opening?.box[1]>p.height*.32 && /^[“\"'«]?\p{Lu}/u.test(textOf(opening).trim()) && lines.reduce((n,l)=>n+textOf(l).length,0)>200){
+      const marker=lines.slice(0,5).find(l=>/^(?:[IVXLCDM]{1,8}|\d{1,3})$/.test(textOf(l).trim())&&l.box[3]<opening.box[1]-size*2);
+      start(marker?textOf(marker).trim():`Page ${p.number}`,p.number);previousLine=null;lastHeading=null;
+      if(!marker)report.issues.push({page:p.number,message:'A large opening gap suggests a new section, but no chapter title was readable. The table of contents uses its PDF page number.'});
+    }
     const images=[...p.images];
     const addImage=im=>{if(!section)start('Opening pages',p.number);section.blocks.push({type:'image',image:im.id,page:p.number});previousLine=null;};
     for(let i=0;i<lines.length;i++) {
@@ -90,7 +96,7 @@ export function assembleBook(pages, outline, metadata, report) {
       const chapter=/^(?:chapter|part|book)\s+(?:\d+|[ivxlcdm]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(t) && t.length<130;
       const numbered=/^(?:[IVXLCDM]{1,8}|\d{1,3})$/.test(t) && i<3 && l.box[1]>p.height*.14 && l.box[1]<p.height*.55 && lines[i+1]?.box[1]-l.box[3]>size*2;
       const numberedTitle=/^\d+(?:\.\d+)*\s+\p{Lu}/u.test(t) && t.length<100 && l.runs.some(r=>r.bold);
-      const heading=(mark || chapter || numbered || numberedTitle || (t.length>1 && t.length<120 && /[\p{L}\p{N}]/u.test(t) && maxSize>size*1.35 && !/[,;]$/.test(t)));
+      const heading=(mark || chapter || numbered || (!p.legacyOCR && (numberedTitle || (t.length>1 && t.length<120 && /[\p{L}\p{N}]/u.test(t) && maxSize>size*1.35 && !/[,;]$/.test(t)))));
       if(heading) {
         if(outline.length && !mark){
           if(!section)start(metadata.title,p.number);
