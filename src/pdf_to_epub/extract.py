@@ -126,12 +126,45 @@ def promote_chapters(parsed):
                 box.boxclass = "text"
 
 
-def repair_code_spacing(parsed):
+def monospaced_fonts(document):
+    """Some PDF font descriptors omit FixedPitch; verify actual glyph advances."""
+    import pymupdf
+    found, seen = set(), set()
+    for page in document:
+        for info in page.get_fonts():
+            xref, name = info[0], info[3].split("+")[-1].casefold()
+            if xref in seen:
+                continue
+            seen.add(xref)
+            try:
+                data = document.extract_font(xref)[-1]
+                if not data:
+                    continue
+                font = pymupdf.Font(fontbuffer=data)
+                chars = [c for c in "ilMWabcdefghijklmnopABCDEFGH1234567890"
+                         if font.has_glyph(ord(c), fallback=False)]
+                widths = [font.glyph_advance(ord(c)) for c in chars]
+                if len(widths) >= 16 and min(widths) > 0 and max(widths) - min(widths) < .005:
+                    found.add(name)
+            except (RuntimeError, ValueError):
+                continue
+    return found
+
+
+def repair_code_spacing(parsed, mono_fonts):
     """Retain gaps and indentation that PDF glyph positions encode, not text spans."""
+    from pymupdf import TEXT_FONT_MONOSPACED
     from pymupdf4llm.helpers.document_layout import is_monospaced
     for page in parsed.pages:
         for box in page.boxes:
             lines = getattr(box, "textlines", None) or []
+            for line in lines:
+                for span in line["spans"]:
+                    if span.get("font", "").split("+")[-1].casefold() in mono_fonts:
+                        span["flags"] |= TEXT_FONT_MONOSPACED
+            if (lines and box.boxclass in ("title", "section-header", "list-item")
+                    and is_monospaced(lines)):
+                box.boxclass = "text"
             if box.boxclass != "text" or not lines or not is_monospaced(lines):
                 continue
             origin = min(s["bbox"][0] for line in lines for s in line["spans"])
@@ -206,6 +239,7 @@ def extract_book(document, *, language="en", ocr="auto"):
     from pymupdf4llm.helpers.document_layout import parse_document
     original_text = [p.get_text() for p in document]
     original_words = [p.get_text("words") for p in document]
+    mono_fonts = monospaced_fonts(document)
     scan_pages = [p.number + 1 for p in document
                   if len(original_text[p.number].strip()) < 200
                   and any(pymupdf.Rect(im["bbox"]).get_area() > p.rect.get_area() * .65
@@ -235,7 +269,7 @@ def extract_book(document, *, language="en", ocr="auto"):
     removed = repeated_margins(parsed)
     outline_matches = apply_outline(parsed, document.get_toc(), warnings)
     promote_chapters(parsed)
-    repair_code_spacing(parsed)
+    repair_code_spacing(parsed, mono_fonts)
     recovered = recover_graphics(document, parsed, scan_pages)
     body_text = []
     for page in parsed.pages:
