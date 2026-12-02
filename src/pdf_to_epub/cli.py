@@ -144,12 +144,16 @@ def convert(source, output, *, title=None, author=None, language="en", chapter_l
     ast_path = output / "content.ast.json"
     ast_path.write_text(json.dumps(document_ast), encoding="utf-8")
     args = [pandoc, str(ast_path), "--from=json", "--standalone", "--toc",
-            "--toc-depth=6",
-            "--css", str(output / "book.css"), "--fail-if-warnings"]
+            "--toc-depth=6", "--fail-if-warnings"]
     print("Building EPUB and preview…", flush=True)
-    subprocess.run(args + ["--to=epub3", f"--split-level={chapter_level}",
+    subprocess.run(args + ["--css", str(output / "book.css"), "--to=epub3", f"--split-level={chapter_level}",
                           "--output", str(output / "book.epub")], check=True, capture_output=True, encoding="utf-8")
-    subprocess.run(args + ["--to=html5", "--embed-resources", "--output", str(output / "preview.html")],
+    # Images are already embedded data URIs. Re-embedding them made illustrated
+    # previews take minutes; only our small, trusted stylesheet needs inlining.
+    preview_style = output / "preview-style.html"
+    preview_style.write_text("<style>\n" + css.read_text(encoding="utf-8") + "\n</style>", encoding="utf-8")
+    subprocess.run(args + ["--to=html5", "--include-in-header", str(preview_style),
+                          "--output", str(output / "preview.html")],
                    check=True, capture_output=True, encoding="utf-8")
     print("Validating book structure and content…", flush=True)
     info = inspect_epub(output / "book.epub")

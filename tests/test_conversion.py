@@ -30,6 +30,10 @@ def test_sample_preserves_expected_content_and_separate_chapters(tmp_path):
                       for p in ET.fromstring(archive.read(name)).iter("{http://www.w3.org/1999/xhtml}p")]
         assert any("flow naturally when the font" in " ".join(p.split()) for p in paragraphs)
     assert (output / "preview.html").is_file()
+    from bs4 import BeautifulSoup
+    preview = BeautifulSoup((output / "preview.html").read_text(encoding="utf-8"), 'html.parser')
+    assert not preview.select('link[rel="stylesheet"]')
+    assert all(image['src'].startswith('data:image/') for image in preview.find_all('img'))
 
 
 def test_existing_output_is_never_overwritten(tmp_path):
@@ -107,6 +111,10 @@ def test_pdf_text_cannot_embed_local_or_remote_resources(tmp_path):
     from pdf_to_epub.cli import safe_document_ast
     source = tmp_path / 'unsafe.md'
     source.write_text('![secret](file:///etc/passwd)\n\n![remote](https://example.com/tracker.png)\n\n[bad](javascript:alert)\n\n[reference](https://example.com/)\n\nCost $20 and $30. Shell $HOME and ${vcs_info_msg_0_}.\n\n<div id="footer">\n\n# Later chapter\n\nText must stay in the main reading flow.\n\n##\n\nStill readable.')
+    from pdf_to_epub.extract import code_markdown
+    code = '```python\nprint("hello")\n```'
+    fenced = code_markdown([{'spans': [{'text': line}]} for line in code.splitlines()])
+    source.write_text(source.read_text() + '\n\n' + fenced + '\n# Final chapter\n\nOutside the example.')
     ast, removed = safe_document_ast(pypandoc.get_pandoc_path(), source)
     result = json.dumps(ast)
     assert removed == 2
@@ -118,4 +126,5 @@ def test_pdf_text_cannot_embed_local_or_remote_resources(tmp_path):
     assert '$HOME' in result
     assert any(node['t'] == 'Header' for node in ast['blocks'])
     assert not any(node['t'] == 'Div' for node in ast['blocks'])
-    assert len([node for node in ast['blocks'] if node['t'] == 'Header']) == 1
+    assert len([node for node in ast['blocks'] if node['t'] == 'Header']) == 2
+    assert any(node['t'] == 'CodeBlock' and node['c'][1] == code for node in ast['blocks'])

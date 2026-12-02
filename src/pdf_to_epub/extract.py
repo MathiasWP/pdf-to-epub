@@ -21,6 +21,26 @@ def box_text(box):
                     for line in (getattr(box, "textlines", None) or []))
 
 
+def code_markdown(textlines):
+    """A book's own Markdown examples must not close our generated code fence."""
+    text = '\n'.join(''.join(span['text'] for span in line['spans']).rstrip() for line in textlines)
+    longest = max((len(run) for run in re.findall(r'`+', text)), default=0)
+    fence = '`' * max(3, longest + 1)
+    return fence + '\n' + text + '\n' + fence + '\n\n'
+
+
+def serialize_markdown(parsed, **options):
+    # The pinned layout library has no formatter hook. Scope this adapter to
+    # serialization and restore it; each app conversion runs in its own process.
+    from pymupdf4llm.helpers import document_layout
+    previous = document_layout.code_block_to_md
+    document_layout.code_block_to_md = code_markdown
+    try:
+        return parsed.to_markdown(**options)
+    finally:
+        document_layout.code_block_to_md = previous
+
+
 def setup_ocr(language):
     """MuPDF includes the OCR engine; only trained language data is required."""
     import pymupdf
@@ -262,7 +282,7 @@ def extract_book(document, *, language="en", ocr="auto"):
     # false text and change the layout model's otherwise sound reading order.
     parsed = parse_document(document, embed_images=True, image_dpi=160,
                             use_ocr=False, show_progress=True)
-    raw = parsed.to_markdown(header=True, footer=True, embed_images=True)
+    raw = serialize_markdown(parsed, header=True, footer=True, embed_images=True)
     title_candidates = [b for p in parsed.pages[:3] for b in p.boxes
                         if b.boxclass == "title" and 2 < len(box_text(b)) < 200]
     suggested_title = box_text(max(title_candidates, key=lambda b: b.max_fontsize)).strip() if title_candidates else None
@@ -279,7 +299,7 @@ def extract_book(document, *, language="en", ocr="auto"):
                          if not any(pymupdf.Rect(w[:4]) in rect for rect in figures))
     # The model occasionally calls a figure caption a footer. Remove only the
     # corroborated margin repetitions above; never drop a class wholesale.
-    chunks = parsed.to_markdown(header=True, footer=True, embed_images=True, page_chunks=True)
+    chunks = serialize_markdown(parsed, header=True, footer=True, embed_images=True, page_chunks=True)
     # A soft paragraph continuation across a physical PDF page break is one paragraph in an EPUB.
     combined = ""
     vocabulary = Counter(re.findall(r"[^\W\d_]{3,}", " ".join(c["text"] for c in chunks).casefold()))
