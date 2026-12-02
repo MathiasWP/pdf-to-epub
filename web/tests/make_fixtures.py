@@ -74,3 +74,18 @@ with pymupdf.open() as scan:
             p.insert_text(origin,word,fontsize=size,render_mode=3,morph=(origin,pymupdf.Matrix(11/size,1)))
             x+=pymupdf.get_text_length(word+' ',fontsize=11)
     scan.save(DEST / 'legacy-ocr.pdf',deflate=True)
+
+# A later chapter can start with lowercase text when OCR lost its initial.
+# The converter must preserve that text and infer the section from layout.
+opening_lines = ['quiet reader opens another chapter beside the window.', *lines[1:]]
+with pymupdf.open() as original:
+    p=original.new_page(width=500,height=500)
+    for i,line in enumerate(opening_lines):
+        p.insert_text((50,320+i*22),line,fontsize=11)
+    raster=p.get_pixmap(dpi=220).tobytes('png')
+with pymupdf.open(DEST / 'legacy-ocr.pdf') as scan:
+    p=scan.new_page(width=500,height=500)
+    p.insert_image(p.rect,stream=raster)
+    for i,line in enumerate(opening_lines):
+        p.insert_text((50,320+i*22),line,fontsize=11,render_mode=3)
+    scan.save(DEST / 'legacy-opening.pdf',deflate=True)

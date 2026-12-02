@@ -133,7 +133,7 @@ function scanFigures(mupdf,page,bounds,lines) {
     const w=pix.getWidth(),h=pix.getHeight(),pixels=pix.getPixels(),step=5,gw=Math.ceil(w/step),gh=Math.ceil(h/step);
     const mask=new Uint8Array(gw*gh),grid=new Uint8Array(gw*gh);
     for(const l of lines) {
-      if(textOf(l).trim().length<2 || (l.confidence!==undefined&&l.confidence<35))continue;
+      if(!/[\p{L}\p{N}]/u.test(textOf(l)) || (l.confidence!==undefined&&l.confidence<35))continue;
       const b=l.box;
       for(let y=Math.max(0,Math.floor(((b[1]-bounds[1])*scale-4)/step));y<Math.min(gh,Math.ceil(((b[3]-bounds[1])*scale+4)/step));y++)
         for(let x=Math.max(0,Math.floor(((b[0]-bounds[0])*scale-4)/step));x<Math.min(gw,Math.ceil(((b[2]-bounds[0])*scale+4)/step));x++)mask[y*gw+x]=1;

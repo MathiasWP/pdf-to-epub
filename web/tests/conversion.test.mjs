@@ -80,3 +80,11 @@ test('legacy OCR word font sizes do not create spurious chapters or reorder word
   assert.ok(plain(book).includes('Ordinary words must not turn into chapter headings.'),plain(book));
   await save('legacy-ocr',book);
 });
+test('a missing initial does not suppress a section suggested by the page layout',async()=>{
+  const {book,report}=await convert('tests/fixtures/legacy-opening.pdf');
+  assert.equal(book.sections.length,2);
+  assert.equal(book.sections[1].title,'Page 2');
+  assert.ok(plain(book).includes('quiet reader opens another chapter'));
+  assert.ok(report.issues.some(i=>i.page===2&&i.message.includes('no chapter title')));
+  await save('legacy-opening',book);
+});
