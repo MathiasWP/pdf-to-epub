@@ -25,7 +25,12 @@ def setup_ocr(language):
     """MuPDF includes the OCR engine; only trained language data is required."""
     import pymupdf
     lang = LANGUAGES.get(language, "eng")
-    existing = pymupdf.get_tessdata()
+    try:
+        existing = pymupdf.get_tessdata()
+    except RuntimeError:
+        # A fresh machine needs language data, not a separate Tesseract binary:
+        # the OCR engine itself is already included with MuPDF.
+        existing = None
     if existing and (Path(existing) / f"{lang}.traineddata").is_file():
         return lang
     cache = Path(os.environ.get("REFLOW_CACHE_DIR", Path.home() / ".cache/reflow")) / "tessdata"
