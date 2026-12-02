@@ -76,6 +76,24 @@ def test_missing_embedded_image_is_detected(tmp_path):
     assert any("Missing manifest resource" in e for e in inspect_epub(broken)["errors"])
 
 
+@pytest.mark.parametrize('rotation', [0, 90])
+def test_refreshing_sparse_scan_ocr_replaces_old_text_and_keeps_bookmarks(rotation):
+    from pdf_to_epub.extract import refresh_scan_ocr, setup_ocr
+    with pymupdf.open() as original, pymupdf.open() as scan:
+        source = original.new_page(width=420, height=500)
+        source.insert_text((70, 180), 'The Lantern Keeper', fontname='tiro', fontsize=24)
+        page = scan.new_page(width=420, height=500)
+        page.insert_image(page.rect, stream=source.get_pixmap(dpi=220).tobytes('png'))
+        page.insert_text((70, 180), 'The Lantern Keeper', fontsize=24, render_mode=3)
+        page.set_rotation(rotation)
+        scan.set_toc([[1, 'Opening', 1]])
+        refresh_scan_ocr(page, setup_ocr('en'))
+        assert page.get_text().count('The Lantern Keeper') == 1
+        assert page.rotation == rotation
+        assert scan.get_toc() == [[1, 'Opening', 1]]
+        assert page.get_images()
+
+
 def test_prose_repair_preserves_structured_blocks():
     source = "# Heading\n\ntext\n\n- list item\n\ncontinuation\n\n```python\nvalue\n\nnext_value\n```\n\nDone.\n\nnext paragraph\n"
     assert join_soft_wrapped_paragraphs(source) == source
@@ -128,3 +146,44 @@ def test_pdf_text_cannot_embed_local_or_remote_resources(tmp_path):
     assert not any(node['t'] == 'Div' for node in ast['blocks'])
     assert len([node for node in ast['blocks'] if node['t'] == 'Header']) == 2
     assert any(node['t'] == 'CodeBlock' and node['c'][1] == code for node in ast['blocks'])
+
+
+@pytest.mark.parametrize('initial,tail,old_tail', [('W', 'hat', 'nat'), ('M', 'ornings', 'ornings')])
+def test_fragmented_scan_initial_is_read_from_pixels_and_joined_to_the_word(tmp_path, initial, tail, old_tail):
+    """An original fixture, with deliberately incorrect invisible OCR strokes."""
+    lines = [tail + ' makes a reader pause beside the window.',
+             'Readers can change the text size and keep',
+             'the opening word together on every screen.',
+             'The next paragraph retains its own words and punctuation.',
+             'This original fixture contains enough prose to retain its',
+             'existing text layer while repairing only the broken initial.']
+    with pymupdf.open() as original:
+        page = original.new_page(width=420, height=400)
+        page.insert_text((54, 160), initial, fontname='tiro', fontsize=60)
+        for i, text in enumerate(lines):
+            page.insert_text((122 if i < 3 else 54, 130 + 14 * i), text, fontname='tiro', fontsize=11)
+        raster = page.get_pixmap(dpi=300).tobytes('png')
+    with pymupdf.open() as scan:
+        page = scan.new_page(width=420, height=400)
+        page.insert_image(page.rect, stream=raster)
+        for i, text in enumerate(lines):
+            page.insert_text((122 if i < 3 else 54, 130 + 14 * i),
+                             text.replace(tail, old_tail, 1) if i == 0 else text,
+                             fontname='tiro', fontsize=11, render_mode=3)
+        for at, text in [((58, 130), '\\ \\ /'), ((64, 144), '\\ Y /'), ((70, 158), 'V V')]:
+            page.insert_text(at, text, fontname='cour', fontsize=15, render_mode=3)
+        scan.save(tmp_path / 'broken-ocr.pdf')
+    report = convert(tmp_path / 'broken-ocr.pdf', tmp_path / 'result', title='Decorative initials')
+    info = inspect_epub(tmp_path / 'result/book.epub')
+    assert initial + tail + ' makes a reader pause' in info['text']
+    assert 'The next paragraph retains its own words and punctuation.' in info['text']
+    assert '\\ Y /' not in info['text'] and 'V V' not in info['text']
+    assert report['extraction']['repaired_dropcaps'][0]['letter'] == initial
+
+
+def test_visible_slashes_are_not_treated_as_a_damaged_scan_initial():
+    from pdf_to_epub.dropcaps import candidates
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((60, 100), '\\ \\ /\n\\ Y /\nV V', fontsize=15)
+        assert candidates(page) == []

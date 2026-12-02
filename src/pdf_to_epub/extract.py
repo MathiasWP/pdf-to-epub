@@ -1,4 +1,4 @@
-"""Layout-aware extraction and conservative, traceable book-specific repairs."""
+"""Layout-aware extraction and conservative, traceable document repairs."""
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 from copy import deepcopy
@@ -73,6 +73,30 @@ def setup_ocr(language):
                 temporary.unlink(missing_ok=True)
     os.environ["TESSDATA_PREFIX"] = str(cache)
     return lang
+
+
+def refresh_scan_ocr(page, language):
+    """Replace a scan's old text layer instead of stacking another OCR layer.
+
+    Render first, so sparse visible text is also retained in the page image.
+    Keep the page object (and its bookmarks) and never modify the source file.
+    """
+    import pymupdf
+
+    rotation = page.rotation
+    try:
+        page.set_rotation(0)
+        pixmap = page.get_pixmap(dpi=300, alpha=False, annots=False)
+        data = pixmap.pdfocr_tobytes(language=language, tessdata=pymupdf.get_tessdata())
+        with pymupdf.open('pdf', data) as recognized:
+            # Complete recognition before replacing any content.
+            empty = page.parent.get_new_xref()
+            page.parent.update_object(empty, '<<>>')
+            page.parent.update_stream(empty, b'')
+            page.set_contents(empty)
+            page.show_pdf_page(page.rect, recognized, 0)
+    finally:
+        page.set_rotation(rotation)
 
 
 def repeated_margins(parsed):
@@ -260,24 +284,24 @@ def extract_book(document, *, language="en", ocr="auto"):
     original_text = [p.get_text() for p in document]
     original_words = [p.get_text("words") for p in document]
     mono_fonts = monospaced_fonts(document)
-    scan_pages = [p.number + 1 for p in document
-                  if len(original_text[p.number].strip()) < 200
-                  and any(pymupdf.Rect(im["bbox"]).get_area() > p.rect.get_area() * .65
-                          for im in p.get_image_info())]
+    raster_pages = [p.number + 1 for p in document
+                    if any(pymupdf.Rect(im["bbox"]).get_area() > p.rect.get_area() * .65
+                           for im in p.get_image_info())]
+    scan_pages = [number for number in raster_pages if len(original_text[number - 1].strip()) < 200]
+    existing_ocr_pages = [number for number in raster_pages if number not in scan_pages]
     warnings = []
+    if existing_ocr_pages:
+        warnings.append(f"{len(existing_ocr_pages)} scanned page(s) already contain text. That existing OCR may contain errors or omit chapter numbers, decorative initials and illustrations. Text coverage does not verify it against the page images.")
     if scan_pages and ocr == "off":
         raise ValueError(f"Pages {scan_pages[:20]} need OCR. Enable automatic reading of scanned pages.")
     print(f"Extracting {document.page_count} pages with layout analysis…", flush=True)
     if scan_pages:
         import pymupdf
         ocr_language = setup_ocr(language)
-        # Set language data before importing this module: it caches tessdata.
-        from pymupdf4llm.ocr import tesseract_api
-        tesseract_api.TESSDATA = pymupdf.get_tessdata()
         print(f"OCR: reading {len(scan_pages)} scanned pages…", flush=True)
         warnings.append(f"OCR was used on {len(scan_pages)} scanned pages. Check names, numbers and illustrations against the PDF.")
         for number in scan_pages:
-            tesseract_api.exec_ocr(document[number - 1], dpi=300, language=ocr_language)
+            refresh_scan_ocr(document[number - 1], ocr_language)
     # OCR only actual scan pages. Re-reading digital diagrams can introduce
     # false text and change the layout model's otherwise sound reading order.
     parsed = parse_document(document, embed_images=True, image_dpi=160,
@@ -289,6 +313,8 @@ def extract_book(document, *, language="en", ocr="auto"):
     removed = repeated_margins(parsed)
     outline_matches = apply_outline(parsed, document.get_toc(), warnings)
     promote_chapters(parsed)
+    from .dropcaps import repair_dropcaps
+    repaired_dropcaps = repair_dropcaps(document, parsed, language, ocr, warnings)
     repair_code_spacing(parsed, mono_fonts)
     recovered = recover_graphics(document, parsed, scan_pages)
     body_text = []
@@ -335,6 +361,8 @@ def extract_book(document, *, language="en", ocr="auto"):
         warnings.append("No chapter headings were detected; the book has a single reading section.")
     return {"markdown": combined.strip() + "\n", "raw": raw, "suggested_title": suggested_title,
             "source_text": "\n".join(original_text), "body_source_text": " ".join(body_text), "warnings": warnings,
-            "details": {"ocr_pages": scan_pages, "outline_matches": outline_matches,
+            "details": {"ocr_pages": scan_pages, "existing_ocr_pages": existing_ocr_pages,
+                        "outline_matches": outline_matches,
                         "removed_margin_items": removed, "recovered_graphics": recovered,
+                        "repaired_dropcaps": repaired_dropcaps,
                         "layout_pages": len(parsed.pages)}}

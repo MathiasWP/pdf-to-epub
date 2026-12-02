@@ -6,7 +6,7 @@ Turn a PDF into a **reflowable EPUB 3** with chapters, a clickable table of cont
 
 ## Open the app
 
-1. [Download Reflow](https://github.com/MathiasWP/pdf-to-epub/releases/latest/download/Reflow-v0.2.0.zip) and unzip it.
+1. [Download Reflow](https://github.com/MathiasWP/pdf-to-epub/releases/latest/download/Reflow-v0.2.1.zip) and unzip it.
 2. On **macOS**, double-click **Start Reflow.command**. On **Windows**, double-click **Start Reflow.bat**. On **Linux**, run `bash 'Start Reflow.command'`.
 3. Reflow opens in your browser. Drop in a PDF and choose **Convert to EPUB**.
 
@@ -19,11 +19,14 @@ The launcher also sets up **EPUBCheck** when Java 8 or newer is available. Witho
 - Adjustable text and headings, plus chapter navigation and embedded images.
 - Layout analysis for paragraphs and columns, with recurring page numbers and headers removed conservatively.
 - Automatic OCR for image-only or nearly image-only pages. Ten language choices, including English and Norwegian.
+- Image-based recovery of fragmented decorative initials in an existing invisible OCR layer, with repairs recorded for review. Refreshing a sparse scan replaces the old text layer to prevent duplicate text.
 - A reading preview, editable Markdown and a quality report.
 - One conversion at a time, progress stages, cancellation, and a button to delete that conversion's local copies.
 - A 150 MB input limit in the browser interface. The command line has no app-imposed file-size limit.
 
 PDFs are printing instructions, so reconstruction is imperfect. Ordinary prose is the strongest case. Check complex tables, equations, footnotes, code indentation and OCR characters against the original. A valid EPUB is not proof that every paragraph was reconstructed correctly. Reflow does not summarize, rewrite or invent missing text.
+
+Scanned books can already contain an inaccurate, invisible OCR layer. Reflow now identifies these pages in its report. Automatic conversion still needs review for missing chapter numerals, completely omitted initials, scene ornaments, calligraphy, italic emphasis and numbered lists spanning pages. High text overlap with an old OCR layer cannot establish that those details survived. These are separate failure cases from fragmented initial strokes; the initial repair does not claim to solve them all.
 
 ## Tested with real books
 
@@ -62,7 +65,7 @@ The output folder must be new. Options include `--ocr off`, `--chapter-level 2`,
 | `book.epub` | Reflowable EPUB 3 |
 | `preview.html` | Self-contained browser preview |
 | `content.md` | Extracted and repaired Markdown, with embedded images |
-| `extracted.md` | Raw extraction before book-specific repairs |
+| `extracted.md` | Raw extraction before document repairs |
 | `report.json` | Content coverage, navigation, images, repairs and validation |
 | `epubcheck.txt` | Conformance validator log, when run |
 | `metadata.json`, `book.css`, `content.ast.json` | Metadata, reading styles and sanitized builder input |
@@ -79,7 +82,7 @@ The included original [sample PDF](examples/sample.pdf) and [generated sample EP
 .venv/bin/python -m pytest -q
 ```
 
-For your own books, expectations can contain `required_text`, `forbidden_text`, `minimum_images` and an exact ordered `toc` list. Failure leaves a diagnostic report instead of silently passing. Automated tests also cover OCR with a figure, absent metadata, resource safety, real browser-backend conversion, cancellation and deletion.
+For your own books, expectations can contain `required_text`, `forbidden_text`, `minimum_images` and an exact ordered `toc` list. Failure leaves a diagnostic report instead of silently passing. Automated tests also cover OCR with a figure, absent metadata, resource safety, real browser-backend conversion, cancellation and deletion. Original synthetic scan fixtures test two different fragmented initials, exclusion of visible slash text, and OCR refresh without duplication on upright and rotated pages. No user book or book-specific correction is included in the tests or converter.
 
 To reproduce the public-book evaluation:
 
