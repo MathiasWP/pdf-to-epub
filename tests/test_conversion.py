@@ -17,7 +17,11 @@ def test_sample_preserves_expected_content_and_separate_chapters(tmp_path):
     report = convert(ROOT / "examples/sample.pdf", output, expected=ROOT / "examples/expected.json")
     assert report["expectations"]["status"] == "passed"
     assert report["integrity_errors"] == []
-    assert report["source_token_coverage"] >= 0.98
+    from collections import Counter
+    from pdf_to_epub.inspect_epub import words
+    with pymupdf.open(ROOT / "examples/sample.pdf") as pdf:
+        missing = Counter(words(" ".join(page.get_text() for page in pdf))) - Counter(words(inspect_epub(output / "book.epub")["text"]))
+    assert report["source_token_coverage"] >= 0.98, missing
     assert report["status"] == "needs_review"
     with ZipFile(output / "book.epub") as archive:
         chapter_files = [name for name in archive.namelist() if "/text/ch" in name]
@@ -102,7 +106,7 @@ def test_pdf_text_cannot_embed_local_or_remote_resources(tmp_path):
     import pypandoc
     from pdf_to_epub.cli import safe_document_ast
     source = tmp_path / 'unsafe.md'
-    source.write_text('![secret](file:///etc/passwd)\n\n![remote](https://example.com/tracker.png)\n\n[bad](javascript:alert)\n\n[reference](https://example.com/)\n\nCost $20 and $30. Shell $HOME and ${vcs_info_msg_0_}.')
+    source.write_text('![secret](file:///etc/passwd)\n\n![remote](https://example.com/tracker.png)\n\n[bad](javascript:alert)\n\n[reference](https://example.com/)\n\nCost $20 and $30. Shell $HOME and ${vcs_info_msg_0_}.\n\n<div id="footer">\n\n# Later chapter\n\nText must stay in the main reading flow.')
     ast, removed = safe_document_ast(pypandoc.get_pandoc_path(), source)
     result = json.dumps(ast)
     assert removed == 2
@@ -112,3 +116,5 @@ def test_pdf_text_cannot_embed_local_or_remote_resources(tmp_path):
     assert 'https://example.com/' in result
     assert '"Math"' not in result
     assert '$HOME' in result
+    assert any(node['t'] == 'Header' for node in ast['blocks'])
+    assert not any(node['t'] == 'Div' for node in ast['blocks'])

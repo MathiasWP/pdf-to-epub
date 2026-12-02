@@ -33,6 +33,8 @@ def test_local_upload_convert_preview_download_and_delete(tmp_path):
         preview = client.get(f'/api/jobs/{job_id}/files/preview.html', headers=headers)
         assert 'sandbox' in preview.headers['Content-Security-Policy']
         assert b'blue lantern' in preview.data
+        epub.close()
+        preview.close()
         assert client.delete(f'/api/jobs/{job_id}', headers=headers).status_code == 200
         assert not (tmp_path / job_id).exists()
         assert client.get(f'/api/jobs/{job_id}', headers=headers).status_code == 404

@@ -26,7 +26,8 @@ def safe_document_ast(pandoc, content):
     """
     # The extractor emits text and image formulas, never TeX. Dollar signs in
     # shell examples and prices must therefore stay literal.
-    reader = "markdown-raw_html-raw_tex-tex_math_dollars-tex_math_single_backslash-tex_math_double_backslash"
+    reader = ("markdown-raw_html-raw_tex-native_divs-native_spans-fenced_divs"
+              "-tex_math_dollars-tex_math_single_backslash-tex_math_double_backslash")
     result = subprocess.run([pandoc, str(content), f"--from={reader}", "--to=json"],
                             check=True, capture_output=True, text=True)
     document = json.loads(result.stdout)
