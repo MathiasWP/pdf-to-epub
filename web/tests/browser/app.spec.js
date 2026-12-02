@@ -13,7 +13,7 @@ test('convert, preview and download without a backend or external requests',asyn
   await expect(page.frameLocator('#book-preview').locator('body')).toContainText('blue lantern by the harbour');
   await expect.poll(()=>page.frameLocator('#book-preview').locator('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
   await page.locator('#close-preview').click();await download(page,`${info.project.name}-native`);
-  await page.locator('#delete-button').click();await expect(page.locator('#convert-form')).toBeVisible();
+  await page.locator('.review-details > summary').click();await page.locator('#delete-button').click();await expect(page.locator('#convert-form')).toBeVisible();
   expect(unexpected).toEqual([]);
 });
 test('scans and repeated OCR for fragmented initials work in real workers',async({page},info)=>{
