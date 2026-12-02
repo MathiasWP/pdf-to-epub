@@ -102,7 +102,7 @@ def test_pdf_text_cannot_embed_local_or_remote_resources(tmp_path):
     import pypandoc
     from pdf_to_epub.cli import safe_document_ast
     source = tmp_path / 'unsafe.md'
-    source.write_text('![secret](file:///etc/passwd)\n\n![remote](https://example.com/tracker.png)\n\n[bad](javascript:alert)\n\n[reference](https://example.com/)')
+    source.write_text('![secret](file:///etc/passwd)\n\n![remote](https://example.com/tracker.png)\n\n[bad](javascript:alert)\n\n[reference](https://example.com/)\n\nCost $20 and $30. Shell $HOME and ${vcs_info_msg_0_}.')
     ast, removed = safe_document_ast(pypandoc.get_pandoc_path(), source)
     result = json.dumps(ast)
     assert removed == 2
@@ -110,3 +110,5 @@ def test_pdf_text_cannot_embed_local_or_remote_resources(tmp_path):
     assert 'tracker.png' not in result
     assert 'javascript:' not in result
     assert 'https://example.com/' in result
+    assert '"Math"' not in result
+    assert '$HOME' in result
