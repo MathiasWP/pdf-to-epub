@@ -4,9 +4,17 @@ Turn a PDF into a **reflowable EPUB 3** with chapters, a clickable table of cont
 
 ![Reflow conversion interface](docs/app-preview.png)
 
-## Open the app
+## Use it in your browser
 
-1. [Download Reflow](https://github.com/MathiasWP/pdf-to-epub/releases/latest/download/Reflow-v0.2.1.zip) and unzip it.
+**[Open Reflow — no installation](https://mathiaswp.github.io/pdf-to-epub/)**
+
+Choose a PDF and download a reflowable EPUB. PDF parsing, OCR and EPUB creation run on your device using WebAssembly and JavaScript. Your PDF is never uploaded. Chapters, images, a reading preview and a review report are included.
+
+The browser edition has its own layout implementation; complex PDFs and scans still need review. It does not run the desktop layout model or Java EPUBCheck. See [browser features, limitations and development instructions](web/README.md).
+
+## Install the desktop edition
+
+1. [Download Reflow](https://github.com/MathiasWP/pdf-to-epub/releases/download/v0.2.1/Reflow-v0.2.1.zip) and unzip it.
 2. On **macOS**, double-click **Start Reflow.command**. On **Windows**, double-click **Start Reflow.bat**. On **Linux**, run `bash 'Start Reflow.command'`.
 3. Reflow opens in your browser. Drop in a PDF and choose **Convert to EPUB**.
 
@@ -14,7 +22,7 @@ Install [Python 3.13](https://www.python.org/downloads/) first if you do not hav
 
 The launcher also sets up **EPUBCheck** when Java 8 or newer is available. Without Java, conversion and built-in book checks still work; the result clearly distinguishes them from full EPUB format validation. The tested EPUBCheck version is 5.2.1.
 
-## What you get
+## Desktop features
 
 - Adjustable text and headings, plus chapter navigation and embedded images.
 - Layout analysis for paragraphs and columns, with recurring page numbers and headers removed conservatively.
@@ -28,13 +36,13 @@ PDFs are printing instructions, so reconstruction is imperfect. Ordinary prose i
 
 Scanned books can already contain an inaccurate, invisible OCR layer. Reflow now identifies these pages in its report. Automatic conversion still needs review for missing chapter numerals, completely omitted initials, scene ornaments, calligraphy, italic emphasis and numbered lists spanning pages. High text overlap with an old OCR layer cannot establish that those details survived. These are separate failure cases from fragmented initial strokes; the initial repair does not claim to solve them all.
 
-## Tested with real books
+## Desktop corpus tests
 
 The development corpus includes **Pro Git**, **A Byte of Python**, **Think Python**, two editions of **Alice's Adventures in Wonderland**, the **BERT** paper and the **Docling** report. Three books have same-edition publisher EPUBs for comparison. A rasterized scan and an original illustrated fixture exercise OCR and image recovery.
 
 See [test results and methodology](docs/quality.md), [engine research](docs/research.md), and the [source/provenance manifest](benchmarks/corpus-sources.json). Downloaded books and converted copies are **not** in this repository.
 
-## Privacy and local files
+## Desktop privacy and local files
 
 PDF conversion is local. Installation, first-use OCR language downloads and optional validator setup need internet access. Documents are not sent to an AI service. The app listens only on `127.0.0.1`, checks requests against a session token, and isolates its preview from scripts. PDF text cannot tell the EPUB builder to fetch external images or read arbitrary local files.
 

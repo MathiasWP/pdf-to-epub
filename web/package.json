@@ -1,0 +1,24 @@
+{
+  "name": "reflow-browser",
+  "version": "0.3.0",
+  "description": "Reflow PDF to EPUB, entirely in your browser",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test:browser": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "dependencies": {
+    "fflate": "0.8.3",
+    "mupdf": "1.28.6",
+    "tesseract.js": "7.0.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

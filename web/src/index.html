@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convert PDFs into reflowable EPUB books in your browser. No install, account or file uploads.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-src blob: 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Reflow · PDF to EPUB</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./app.css">
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="./" aria-label="Reflow home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6h8l3 3 3-3h8v20h-8l-3 2-3-2H5z"/><path d="M16 9v19M9 12h3m-3 5h3m8-5h3m-3 5h3"/></svg>reflow<span>PDF to EPUB</span></a><span class="local-badge"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2"/></svg>Runs in your browser</span></header>
+  <main>
+    <section class="intro"><p class="eyebrow">A BETTER WAY TO READ YOUR PDFS</p><h1>Give your book<br>room to breathe.</h1><p class="lede">Turn fixed pages into an EPUB that fits your reader.<br>Open this page. Choose a PDF. Read anywhere.</p></section>
+    <div class="workspace">
+      <section class="convert-card" aria-labelledby="convert-heading">
+        <div class="card-heading"><h2 id="convert-heading">Make it an EPUB</h2><span class="file-format">PDF <span aria-hidden="true">/</span> EPUB</span></div>
+        <form id="convert-form">
+          <div id="drop-zone" class="drop-zone">
+            <svg class="file-icon" viewBox="0 0 48 56" aria-hidden="true"><path d="M8 2h21l11 11v39a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M28 2v13h12M15 26h16m-16 8h16m-16 8h10"/></svg>
+            <h3 id="file-label">Drop your PDF here</h3><p id="file-detail">or choose a file from your computer</p>
+            <label class="button secondary file-button" for="pdf-file">Choose PDF</label>
+            <input type="file" id="pdf-file" name="file" accept="application/pdf,.pdf" class="file-input">
+            <span class="file-limit">Up to 150 MB · Your PDF stays in this browser</span>
+          </div>
+          <div class="field-row"><div class="field"><label for="title">Book title <span>optional</span></label><input id="title" name="title" placeholder="Use the PDF’s title" maxlength="300"></div><div class="field"><label for="author">Author <span>optional</span></label><input id="author" name="author" placeholder="Use the PDF’s author" maxlength="300"></div></div>
+          <details id="settings"><summary>Conversion settings</summary><div class="settings-grid"><div class="field"><label for="language">Book language</label><select id="language" name="language"><option value="en">English</option><option value="nb">Norwegian</option><option value="de">German</option><option value="fr">French</option><option value="es">Spanish</option><option value="it">Italian</option><option value="pt">Portuguese</option><option value="nl">Dutch</option><option value="sv">Swedish</option><option value="da">Danish</option></select></div><div class="field"><label for="ocr">Scanned pages</label><select id="ocr" name="ocr"><option value="auto">Read text automatically (OCR)</option><option value="always">Re-read every page (slower)</option><option value="off">Skip OCR</option></select></div><div class="field"><label for="chapter-level">Chapter depth</label><select id="chapter-level" name="chapter_level"><option value="1">Main headings</option><option value="2">Main headings and sections</option><option value="3">Include subsections</option></select></div><div class="field"><label for="password">PDF password <span>if needed</span></label><input id="password" type="password" autocomplete="off"></div><p class="setting-note">OCR reads scanned pages on your device. Keep this tab open while it works. The first scan loads the language engine.</p></div></details>
+          <div id="form-error" class="error" role="alert" hidden></div>
+          <button id="convert-button" class="button primary" type="submit" disabled>Convert to EPUB</button>
+          <p class="under-button">No installation. No account. No uploads.</p>
+        </form>
+        <section id="progress-section" hidden aria-live="polite"><div class="progress-heading"><span class="spinner" aria-hidden="true"></span><h3 id="progress-stage">Reading your PDF</h3></div><p id="progress-file"></p><div class="progress-track" role="progressbar" aria-label="Conversion progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div><p class="progress-help">Long books and scanned pages can take a few minutes.<br>You can leave this tab open while Reflow works.</p><button class="button secondary" id="cancel-button" type="button">Cancel conversion</button></section>
+        <section id="result-section" hidden aria-live="polite"><div class="success-mark" aria-hidden="true">✓</div><h2>Your EPUB is ready.</h2><p id="result-name"></p><div id="result-stats" class="stats"></div><a id="download-link" class="button primary" download>Download EPUB</a><div class="result-actions"><button class="button secondary" id="preview-button" type="button">Preview book</button><a id="original-link" class="button text-button" target="_blank" rel="noopener">View original PDF</a><button class="button text-button" id="another-button" type="button">Convert another</button></div><div id="quality-note" class="quality-note"></div><details class="review-details"><summary>Conversion details</summary><p>Check your opening, middle and final chapter in your e-reader. Intricate tables, equations and footnotes may need review.</p><a id="report-link" download>Download quality report</a><span> · </span><a id="text-link" download>Download extracted text</a><p><button id="delete-button" class="button text-button" type="button">Clear this book from the page</button></p></details></section>
+        <section id="failure-section" hidden aria-live="assertive"><h2>Let’s take another look.</h2><p id="failure-message"></p><div class="result-actions"><button id="retry-button" class="button primary" type="button">Try again</button></div></section>
+      </section>
+      <aside class="reading-note"><div class="book-illustration" aria-hidden="true"><div class="book-spine"></div><div class="book-page"><span class="mini-label">CHAPTER ONE</span><span class="mini-title">A fresh page.</span><span class="line w90"></span><span class="line"></span><span class="line w75"></span><span class="line w90"></span><span class="line w60"></span><span class="mini-caption">Aa <span>Made for your reader</span></span></div></div><h2>Made for reading,<br>at your own pace.</h2><ul><li><span class="check">✓</span><div><strong>Text that fits</strong><p>Change the font size without zooming into a page.</p></div></li><li><span class="check">✓</span><div><strong>Find your chapter</strong><p>A clickable table of contents keeps your place.</p></div></li><li><span class="check">✓</span><div><strong>Your book stays yours</strong><p>Processing happens locally. No account or API key.</p></div></li></ul><p class="honest-note">PDFs vary. Review chapter openings and reading order. Complex layouts and older scans may need corrections. This browser edition uses a different layout engine from the desktop app.</p></aside>
+    </div>
+    <p class="sample-link">Just exploring? <button type="button" id="sample-button" class="button text-button">Try the sample book</button></p>
+    <footer>Reflow <span>Built for books, not fixed pages.</span><a href="https://github.com/MathiasWP/pdf-to-epub" target="_blank" rel="noreferrer">Source on GitHub</a><a href="./licenses.html">Licenses</a></footer>
+  </main>
+  <dialog id="preview-dialog"><div class="preview-toolbar"><div><strong>Reading preview</strong><span>Try a smaller window to see the text reflow.</span></div><button id="close-preview" class="button secondary" type="button">Close preview</button></div><iframe id="book-preview" title="Converted book preview" sandbox="allow-same-origin"></iframe></dialog>
+<noscript><p>This converter requires JavaScript and WebAssembly. Enable JavaScript to use it.</p></noscript></body>
+</html>

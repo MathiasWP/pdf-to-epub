@@ -12,3 +12,8 @@ benchmarks/runs/
 .local-data/
 .build/
 *.log
+web/node_modules/
+web/.cache/
+web/dist/
+web/test-results/
+web/playwright-report/
